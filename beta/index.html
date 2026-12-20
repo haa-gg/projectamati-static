@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-TK2BPCQ');</script>
+    <!-- End Google Tag Manager -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <title>Project Amati Open Beta — Come Play, Test &amp; Break Stuff</title>
+    <meta name="description" content="Player guide for the Project Amati open beta Paper 1.21.11 QA server: live !ai synthesis, transpiled Ice &amp; Fire dragons, WASM mobs, vehicles, zero required client mods, and the optional visual launcher." />
+    <link rel="canonical" href="https://projectamati.com/beta/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Project Amati Open Beta — Come Play, Test &amp; Break Stuff" />
+    <meta property="og:description" content="Yes, it's QA. No, it doesn't feel like work. See what's running on the Paper 1.21.11 Project Amati QA server, join on vanilla or with the optional shader launcher, and jump in." />
+    <meta property="og:url" content="https://projectamati.com/beta/" />
+    <meta property="og:image" content="https://projectamati.com/amati_demo_poster.jpg" />
+    <meta property="og:image:width" content="1920" />
+    <meta property="og:image:height" content="1116" />
+    <meta property="og:site_name" content="Project Amati" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" sizes="256x256" href="../favicon.png" />
+    <link rel="apple-touch-icon" sizes="256x256" href="../favicon.png" />
+    <script>if (location.pathname.endsWith('/index.html')) history.replaceState(null, '', location.pathname.replace(/index\.html$/, '') + location.search + location.hash);</script>
+    <style>
+        :root {
+            --bg: #121212;
+            --bg-secondary: #181818;
+            --bg-tertiary: #282828;
+            --surface: rgba(255, 255, 255, 0.05);
+            --surface-2: rgba(0, 0, 0, 0.45);
+            --border: rgba(255, 255, 255, 0.09);
+            --text: #e4e4e7;
+            --heading: #ffffff;
+            --muted: #b3b3b3;
+            --green: #1db954;
+            --green-bright: #1ed760;
+            --green-active: #169c46;
+            --amber: #f59e0b;
+            --red: #ef4444;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background: linear-gradient(180deg, #2a2a2a 0%, #181818 320px, #121212 100%) no-repeat fixed var(--bg);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.55;
+        }
+        .amati-bg-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-47%, -50%);
+            width: clamp(460px, 84vmin, 820px);
+            height: auto;
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: 0;
+        }
+        main, footer {
+            position: relative;
+            z-index: 1;
+        }
+        a { color: inherit; text-decoration: none; }
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.9em;
+            background: rgba(255, 255, 255, 0.07);
+            padding: 2px 6px;
+            border-radius: 5px;
+            color: var(--green-bright);
+        }
+        .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+        /* Nav */
+        .nav {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(18, 18, 18, 0.88);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            gap: 16px;
+        }
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+        .logo-icon {
+            width: 24px;
+            height: 24px;
+            display: block;
+            flex-shrink: 0;
+            object-fit: contain;
+            filter: drop-shadow(0 0 8px rgba(29, 185, 84, 0.25));
+        }
+        .logo .brand-accent { color: var(--green); }
+        .nav-back {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            border-left: 1px solid var(--border);
+            padding-left: 12px;
+            white-space: nowrap;
+            transition: color 0.15s;
+        }
+        .nav-back:hover { color: var(--green-bright); }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+        .nav-links a:hover { color: var(--heading); }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 22px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            border: 0;
+            transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-primary {
+            background: var(--green);
+            color: #000000;
+            box-shadow: 0 6px 20px rgba(29, 185, 84, 0.3);
+        }
+        .btn-primary:hover {
+            background: var(--green-bright);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(30, 215, 96, 0.42);
+        }
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--heading);
+            border: 1px solid var(--border);
+        }
+        .btn-secondary:hover { background: #333333; border-color: var(--green); }
+
+        /* Hero */
+        .hero { padding: 68px 0 42px; }
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: var(--green-bright);
+            background: rgba(0, 0, 0, 0.65);
+            border: 1px solid rgba(29, 185, 84, 0.45);
+            box-shadow: 0 0 10px rgba(29, 185, 84, 0.18);
+            margin-bottom: 20px;
+        }
+        .hero h1 {
+            margin: 0 0 18px;
+            font-size: clamp(32px, 4.8vw, 52px);
+            line-height: 1.09;
+            letter-spacing: -0.04em;
+            color: var(--heading);
+            max-width: 840px;
+        }
+        .hero p {
+            margin: 0 0 26px;
+            font-size: 17.5px;
+            color: var(--muted);
+            max-width: 740px;
+        }
+        .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 36px; }
+        .metrics-strip {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+        .metric-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 18px;
+        }
+        .metric-val { font-size: 20px; font-weight: 800; color: #fff; letter-spacing: -0.02em; }
+        .metric-val.green { color: var(--green-bright); }
+        .metric-lbl { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+        /* Sections */
+        section { padding: 48px 0; }
+        .section-head { margin-bottom: 24px; }
+        .section-head h2 {
+            margin: 0 0 8px;
+            font-size: clamp(24px, 3.2vw, 34px);
+            letter-spacing: -0.03em;
+            color: #fff;
+        }
+        .section-head p { margin: 0; color: var(--muted); max-width: 740px; font-size: 15.5px; }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px;
+        }
+        .card.accent-card {
+            border-color: rgba(29, 185, 84, 0.35);
+            background: rgba(29, 185, 84, 0.05);
+        }
+        .card h3 { margin: 0 0 8px; font-size: 17px; color: var(--heading); }
+        .card p { margin: 0; font-size: 14px; color: var(--muted); }
+        .step-num {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            color: var(--green-bright);
+            margin-bottom: 8px;
+        }
+        .comp-list { margin: 12px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+        .comp-list li { margin-bottom: 7px; }
+        .comp-list li strong { color: var(--text); }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+        }
+        .tag {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .tag.custom {
+            background: rgba(29, 185, 84, 0.12);
+            border-color: rgba(29, 185, 84, 0.38);
+            color: var(--green-bright);
+        }
+
+        /* Launcher callout */
+        .launcher-banner {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 26px 28px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+        .launcher-banner h3 { margin: 0 0 6px; font-size: 20px; color: var(--heading); }
+        .launcher-banner p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 720px; }
+        .os-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+        .os-pill {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            color: var(--heading);
+        }
+
+        /* Gameplay Preview */
+        .preview-shell {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+        }
+        .preview-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 18px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--muted);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .preview-body {
+            padding: 22px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+            gap: 22px;
+            align-items: center;
+        }
+        .video-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 520px;
+            margin: 0 auto;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #0a0a0a;
+            border: 1px solid var(--border);
+        }
+        .video-wrap::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.1) 55%, transparent 80%);
+            opacity: 1;
+            transition: opacity 0.2s ease;
+        }
+        .video-wrap.is-playing::after { opacity: 0; }
+        .video-embed {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 960 / 1080;
+            display: block;
+            background: #0a0a0a;
+        }
+        .video-play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 3;
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            border: 0;
+            background: var(--green);
+            color: #000000;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), 0 0 0 8px rgba(29, 185, 84, 0.22);
+            transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease, opacity 0.2s ease;
+        }
+        .video-play-btn:hover {
+            background: var(--green-bright);
+            transform: translate(-50%, -50%) scale(1.07);
+        }
+        .video-play-btn svg {
+            display: block;
+            width: 34px;
+            height: 34px;
+            fill: currentColor;
+        }
+        .video-wrap.is-playing .video-play-btn {
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(0.9);
+        }
+
+        /* Screenshot Gallery */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-top: 22px;
+        }
+        .gallery-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 0;
+        }
+        .gallery-card img {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 2880 / 1744;
+            object-fit: cover;
+            background: #0a0a0a;
+        }
+        .gallery-cap {
+            padding: 14px 18px 16px;
+        }
+        .gallery-cap strong {
+            display: block;
+            font-size: 15px;
+            color: var(--heading);
+            margin-bottom: 4px;
+        }
+        .gallery-cap span {
+            display: block;
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.45;
+        }
+
+        /* Form */
+        .contact-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: 28px;
+            background: var(--surface);
+            border: 1px solid rgba(29, 185, 84, 0.35);
+            border-radius: 14px;
+            padding: 28px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .field { display: flex; flex-direction: column; gap: 6px; }
+        .field.full { grid-column: 1 / -1; }
+        .field label { font-size: 12px; font-weight: 600; color: var(--text); }
+        .field input, .field select, .field textarea {
+            width: 100%;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 11px 13px;
+            color: var(--heading);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+        .field input:focus, .field select:focus, .field textarea:focus {
+            border-color: var(--green);
+        }
+        .hp-field { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
+        .form-status {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 9px;
+            font-size: 13px;
+            display: none;
+        }
+        .form-status.ok {
+            display: block;
+            background: rgba(29, 185, 84, 0.14);
+            border: 1px solid rgba(29, 185, 84, 0.35);
+            color: var(--green-bright);
+        }
+        .form-status.err {
+            display: block;
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #fecaca;
+        }
+
+        footer {
+            padding: 36px 0 54px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        footer a:hover { color: var(--heading); }
+
+        @media (max-width: 860px) {
+            .metrics-strip, .grid-2, .grid-3, .grid-4, .contact-wrap, .form-grid, .preview-body, .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+            .nav-links { display: none; }
+        }
+        @media (max-width: 640px) {
+            .container { padding: 0 14px; }
+            .nav-inner { gap: 8px; }
+            .brand-group { gap: 8px; }
+            .logo { font-size: 16px; gap: 6px; }
+            .nav-back { font-size: 11.5px; padding-left: 8px; }
+            .nav .btn-primary { padding: 8px 12px; font-size: 12px; white-space: nowrap; }
+        }
+    </style>
+</head>
+<body>
+    <img class="amati-bg-watermark" src="../crescent-lantern-iso.svg" alt="" aria-hidden="true" width="512" height="512" />
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TK2BPCQ"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+    <nav class="nav">
+        <div class="container nav-inner">
+            <div class="brand-group">
+                <a class="logo" href="../"><img class="logo-icon" src="../crescent-lantern-iso.svg" alt="" width="24" height="24" /><span>Project <span class="brand-accent">Amati</span></span></a>
+                <a class="nav-back" href="../">&larr; Overview</a>
+            </div>
+            <div class="nav-links">
+                <a href="#play">What You Can Do</a>
+                <a href="#mods">What&rsquo;s Running</a>
+                <a href="#launcher">How to Join</a>
+                <a href="#vibe">Ground Rules</a>
+                <a href="../">Amati Overview</a>
+            </div>
+            <a class="btn btn-primary" href="#join">Join the Beta</a>
+        </div>
+    </nav>
+
+    <main id="top" class="container">
+        <section class="hero">
+            <div class="eyebrow">OPEN BETA &bull; LIVE PAPER 1.21.11 QA REALM</div>
+            <h1>Come break stuff on my Minecraft server (and have a blast doing it).</h1>
+            <p>
+                Real talk: the whole point of opening up my live Paper QA server is genuine stress-testing &mdash; seeing what holds up, what glitches out, and how Project Amati handles actual players pushing it past the rails. That said, nobody wants QA to feel like a second job. Hop in with zero client mods (or grab the optional shader launcher), fight transpiled dragons, fly Magic Carpets, drive Warthogs, and spawn completely absurd <code>!ai</code> gear and WASM mobs right in chat.
+            </p>
+            <div class="hero-actions">
+                <a class="btn btn-primary" href="#join">Get Server Access</a>
+                <a class="btn btn-secondary" href="#mods">See What&rsquo;s Running</a>
+                <a class="btn btn-secondary" href="../">Back to Project Amati</a>
+            </div>
+            <div class="metrics-strip">
+                <div class="metric-box">
+                    <div class="metric-val green">Paper 1.21.11</div>
+                    <div class="metric-lbl">Zero-restart server (1.20.1&ndash;1.21.11 clients)</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-val">1,605 Assets</div>
+                    <div class="metric-lbl">Transpiled Ice &amp; Fire, 22 WASM mobs &amp; !ai drops</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-val green">0 Client Mods</div>
+                    <div class="metric-lbl">Join on vanilla, or use the optional shader launcher</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-val green">Free &amp; Weird</div>
+                    <div class="metric-lbl">No microtransactions &mdash; just QA &amp; chaos</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="preview" style="padding-top: 12px;">
+            <div class="preview-shell">
+                <div class="preview-topbar">
+                    <span>IN-GAME GAMEPLAY CLIP &bull; 60 SECONDS UNEDITED</span>
+                    <span>ZERO SERVER RESTARTS &bull; ZERO CLIENT MODS REQUIRED</span>
+                </div>
+                <div class="preview-body">
+                    <div id="beta-video-wrap" class="video-wrap">
+                        <video id="beta-video" class="video-embed" controls playsinline preload="metadata" poster="../amati_demo_gameplay_poster.jpg" width="960" height="1080">
+                            <source src="../amati_demo_gameplay.mp4" type="video/mp4" />
+                        </video>
+                        <button id="beta-play-btn" class="video-play-btn" type="button" aria-label="Play gameplay demo video">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.25a1 1 0 0 1 1.52-.85l11.25 6.75a1 1 0 0 1 0 1.7l-11.25 6.75a1 1 0 0 1-1.52-.85V5.25z"/></svg>
+                        </button>
+                    </div>
+                    <div>
+                        <div class="step-num">LIVE PLAYER POV</div>
+                        <h2 style="margin:0 0 10px;font-size:26px;letter-spacing:-0.03em;color:#fff;">What it actually looks like in-game</h2>
+                        <p style="margin:0 0 14px;color:var(--muted);font-size:15px;">
+                            Everything you see in this clip spawns live in the middle of a running world without disconnecting or restarting:
+                        </p>
+                        <ul class="comp-list">
+                            <li><strong><code>!ai make a magic carpet</code></strong> &mdash; summons a rideable flying Magic Carpet with damped yaw/pitch steering and boost.</li>
+                            <li><strong><code>!ai give me a bazooka</code></strong> &mdash; equips the custom 3D <strong>M41 SPNKr Bazooka</strong> and fires explosive rockets straight from the carpet mid-flight.</li>
+                            <li><strong><code>!ai spawn in a goblin army</code></strong> &mdash; drops a squad of WASM-driven Goblin Warriors, Arcane Shamans, and Archers right below you.</li>
+                        </ul>
+                        <div class="hero-actions" style="margin-top:20px;margin-bottom:0;">
+                            <a class="btn btn-primary" href="#join">Hop On &amp; Try It</a>
+                            <a class="btn btn-secondary" href="../#demo">Watch Split-Screen Admin View</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="play">
+            <div class="section-head">
+                <h2>What you can actually do on the server</h2>
+                <p>It&rsquo;s not an empty flatworld test box. It&rsquo;s a survival-adventure Paper 1.21.11 sandbox packed with live AI asset synthesis, transpiled mythical dragons and dungeons, WebAssembly boss mobs, and painless quality-of-life rules so you spend time playing instead of grinding back lost gear.</p>
+            </div>
+            <div class="grid-2">
+                <div class="card accent-card">
+                    <div class="step-num">01 &bull; LIVE SYNTHESIS</div>
+                    <h3>Spawn weird custom stuff with <code>!ai</code></h3>
+                    <p>Got an idea for an overpowered weapon, a flying vehicle, or a custom mob? Type <code>!ai</code>, <code>@ai</code>, or <code>amati</code> in chat &mdash; it matches 42+ cataloged drops or synthesizes a brand-new 3D model and 256&times;256 texture, validates bounds, rebuilds the resource pack, and pushes it live over HTTP without restarting the server. You can also ask <code>!ai</code> for daylight, healing, jump pads, healing fields, or teleports.</p>
+                </div>
+                <div class="card">
+                    <div class="step-num">02 &bull; TRANSPILED ICE &amp; FIRE</div>
+                    <h3>Fight dragons &amp; mythical bosses on pure Paper</h3>
+                    <p>Powered by <strong>IceAndFirePaper</strong>, our native Paper transpiler runtime: encounter Fire, Ice, and Lightning Dragons, Hippogryphs, Sea Serpents, Cyclops, Gorgons, Trolls, Cockatrices, and Sirens animated via 20 TPS <code>ItemDisplay</code> bone rigs. Craft 565 items and 399 recipes, fire up Blast Furnace DragonForges for Dragonsteel, or explore 26 transpiled <code>.nbt</code> structures.</p>
+                </div>
+                <div class="card">
+                    <div class="step-num">03 &bull; WASM MOBS, VEHICLES &amp; ARSENAL</div>
+                    <h3>Drive Warthogs, fly carpets &amp; raid Goblin Armies</h3>
+                    <p>Battle 22 Chicory WebAssembly mobs ticking at 20Hz &mdash; from Goblin Armies and Straw Titans to Fallen Chaos Knights, King Bowser, Hammer Bro, Moblin, and Void Drakes. Take off on an Enchanted Magic Carpet, Attack Helicopter, Hoverboard, or Jet Bike, or drive an M12 FAV Warthog with a working turret while blasting M41 SPNKr Bazookas and wall-pinning Stake Launchers.</p>
+                </div>
+                <div class="card">
+                    <div class="step-num">04 &bull; INSTANCED LOOT &amp; ZERO GEAR PAIN</div>
+                    <h3>Keep your inventory &amp; never fight over chests</h3>
+                    <p><strong>Lootin</strong> gives every player their own instanced chest contents across Gorgon Temples, Dread Ruins, Mausoleums, and vanilla dungeons, so nobody gets screwed over because a friend got there 20 seconds earlier. Plus <code>keepInventory</code> and instant respawn are enabled on the QA world alongside <strong>EssentialsX</strong> (<code>/spawn</code>, <code>/home</code>, <code>/tpa</code>), so getting roasted by a dragon stays fun.</p>
+                </div>
+            </div>
+
+            <div class="gallery-grid" aria-label="In-world Paper 1.21.11 Ice and Fire screenshots">
+                <figure class="gallery-card">
+                    <img src="iaf_mobs_lineup.jpg" alt="Ice Dragon, Cyclops, Fire Dragon, Hippogryph, and Lightning Dragon rendered in-world on the Paper 1.21.11 QA server" width="2880" height="1744" loading="lazy" />
+                    <figcaption class="gallery-cap">
+                        <strong>Transpiled Ice &amp; Fire Mobs on Paper 1.21.11</strong>
+                        <span>Ice Dragon, Cyclops, Fire Dragon, Hippogryph, and Lightning Dragon rendered via 20 TPS <code>ItemDisplay</code> bone rigs alongside Dragonsteel &amp; Dragonbone weapons.</span>
+                    </figcaption>
+                </figure>
+                <figure class="gallery-card">
+                    <img src="iaf_mobs_showcase.jpg" alt="Multi-mob Ice and Fire encounter with Gorgon gaze effects and Cockatrice on the Paper QA server" width="2880" height="1744" loading="lazy" />
+                    <figcaption class="gallery-cap">
+                        <strong>Live Encounters &amp; Custom Abilities</strong>
+                        <span>Multi-mob battle with Cockatrice and Gorgon petrification effects running live over the silent HTTP resource pack with zero client mods required.</span>
+                    </figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section id="mods">
+            <div class="section-head">
+                <h2>What&rsquo;s currently running on the server</h2>
+                <p>Everything below runs live on our <strong>Paper 1.21.11</strong> QA stack (<code>projectamati.com</code> / <code>mc.projectamati.com:25566</code>) and streams its custom 3D models and textures automatically via a silent resource pack &mdash; zero client modpacks required.</p>
+            </div>
+
+            <div class="grid-2" style="margin-bottom: 18px;">
+                <div class="card accent-card">
+                    <div class="step-num">CUSTOM BUILT FOR THIS SERVER</div>
+                    <h3>Project Amati Paper Live-Ops Stack</h3>
+                    <p>The custom server-side plugins and live synthesis runtime powering zero-downtime content drops on Paper 1.21.11:</p>
+                    <ul class="comp-list">
+                        <li><strong>AmatiBridge</strong> (<code>v0.1.0</code>) &mdash; chat trigger bridge (<code>!ai</code>/<code>@ai</code>/<code>amati</code>), silent HTTP <code>:8082</code> dynamic resource pack pusher (1,605 assets), damped vehicle physics, custom arsenal, and QA world rules.</li>
+                        <li><strong>Chicory WASM Mob Engine</strong> (<code>mobs.wasm</code>) &mdash; Pure-JVM WebAssembly AI (<code>Chicory v1.4.0</code>) running 22 custom mob definitions at 20Hz with sub-10ms hot-reloads.</li>
+                        <li><strong>IceAndFirePaper</strong> (<code>v0.1.0</code>) &mdash; native Paper transpiler runtime driving 12 animated 3D <code>ItemDisplay</code> rigs, 565 items, 399 recipes (+3 DragonForges), and 26 <code>.nbt</code> structures.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <div class="step-num">TRANSPILED ICE &amp; FIRE + STRUCTURES</div>
+                    <h3>Dragons, Mythical Rigs &amp; Landmarks</h3>
+                    <p>Classic <em>Ice and Fire</em> creatures, artifacts, multiblocks, and 26 transpiled <code>.nbt</code> landmarks running natively inside Paper:</p>
+                    <div class="tag-list">
+                        <span class="tag">Fire, Ice &amp; Lightning Dragons</span>
+                        <span class="tag">Hippogryph &amp; Amphithere</span>
+                        <span class="tag">Sea Serpent &amp; Siren</span>
+                        <span class="tag">Cyclops, Gorgon &amp; Troll</span>
+                        <span class="tag">Cockatrice &amp; Ghost</span>
+                        <span class="tag">Gorgon Temples</span>
+                        <span class="tag">Dread Ruins &amp; Exit Portal</span>
+                        <span class="tag">Graveyards &amp; Mausoleums</span>
+                        <span class="tag">Village Scriber Huts</span>
+                        <span class="tag">3 DragonForge Multiblocks</span>
+                        <span class="tag">565 Items &amp; 399 Recipes</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="step-num">WASM MOBS, VEHICLES &amp; ARSENAL</div>
+                    <h3>Amati Catalog &amp; Live <code>!ai</code> Drops</h3>
+                    <p>42+ pre-cataloged custom drops and 22 WASM entities ready on demand &mdash; plus anything new you prompt in chat:</p>
+                    <div class="tag-list">
+                        <span class="tag">Goblin Army (Warriors, Shamans, Archers)</span>
+                        <span class="tag">M12 FAV Warthog (Turret)</span>
+                        <span class="tag">Enchanted Magic Carpet</span>
+                        <span class="tag">Attack &amp; Rescue Choppers</span>
+                        <span class="tag">Onyx &amp; Silver Hoverboards</span>
+                        <span class="tag">Jet Bike &amp; Flying Castle</span>
+                        <span class="tag">M41 SPNKr Bazooka</span>
+                        <span class="tag">Painkiller Stake Launcher</span>
+                        <span class="tag">Shadow Shurikens</span>
+                        <span class="tag">Dragonsteel &amp; Ghost Sword</span>
+                        <span class="tag">Straw Golem &amp; Straw Titan</span>
+                        <span class="tag">King Bowser, Hammer Bro &amp; Moblin</span>
+                        <span class="tag">Born in Chaos WASM Pack</span>
+                        <span class="tag">Pikachu &amp; Pok&eacute; Ball</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="step-num">PAPER PLUGINS &amp; OPTIONAL CLIENT SUITE</div>
+                    <h3>Server QoL &amp; Client Compatibility</h3>
+                    <p>Production Paper plugins keep multiplayer smooth for vanilla clients, with optional visual mods in the Electron launcher:</p>
+                    <div class="tag-list">
+                        <span class="tag">Paper 1.21.11</span>
+                        <span class="tag">Lootin (Instanced Chests)</span>
+                        <span class="tag">ViaVersion + ViaBackwards (1.20.1&ndash;1.21.11)</span>
+                        <span class="tag">EssentialsX (<code>/home</code>, <code>/tpa</code>, <code>/spawn</code>)</span>
+                        <span class="tag">WorldGuard + LuckPerms</span>
+                        <span class="tag">spark Profiler</span>
+                        <span class="tag custom">Optional: Embeddium + Oculus Shaders</span>
+                        <span class="tag custom">Optional: Complementary Reimagined</span>
+                        <span class="tag">Optional: Xaero&rsquo;s World Map &amp; Minimap</span>
+                        <span class="tag">Optional: Farsight LOD (14&ndash;64 chunks)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="launcher">
+            <div class="section-head">
+                <h2>How to join: vanilla client or optional custom launcher</h2>
+                <p>The <strong>Paper 1.21.11 QA server requires zero client mods</strong> &mdash; any official Minecraft Java client from <strong>1.20.1 through 1.21.11</strong> can connect straight to <code>projectamati.com</code> (or <code>mc.projectamati.com:25566</code>) with Server Resource Packs enabled. The custom Electron launcher (<code>Commercial QA</code> profile) is completely optional if you want 1-click shaders, minimaps, and auto-routing.</p>
+            </div>
+
+            <div class="launcher-banner">
+                <div>
+                    <h3>Project Amati Launcher (Optional) &mdash; 1-click shaders, minimap &amp; auto-routing</h3>
+                    <p>Sign in with your Microsoft account once and hit <strong>PLAY NOW</strong>. The <code>Commercial QA</code> profile skips heavy server modpacks and only installs the lightweight client-side visual suite, writes <code>servers.dat</code>, and handles network diagnostics automatically.</p>
+                    <p style="margin-top:10px;font-size:13px;color:#fcd34d;">
+                        <strong>Whitelist note:</strong> The beta server is whitelisted &mdash; it won&rsquo;t let you connect until you get whitelisted (drop your IGN below or DM me on Discord first).
+                    </p>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:flex-start;gap:12px;flex-shrink:0;">
+                    <a class="btn btn-primary" href="https://github.com/haa-gg/project-amati/releases/latest" target="_blank" rel="noopener">Download Custom Client &rarr;</a>
+                    <div class="os-pills">
+                        <span class="os-pill">Windows</span>
+                        <span class="os-pill">macOS</span>
+                        <span class="os-pill">Linux AppImage</span>
+                        <span class="os-pill" style="border-color: rgba(29,185,84,0.4); color: var(--green-bright);">Steam Deck Ready</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="step-num">OPTION 01 &bull; ZERO REQUIRED MODS</div>
+                    <h3>Vanilla Friendly (1.20.1&ndash;1.21.11)</h3>
+                    <p>Just want to hop in fast? Use the official Minecraft Launcher on <strong>1.21.11</strong> (or any version back to 1.20.1 via <strong>ViaVersion</strong>), add <code>projectamati.com</code> (or <code>mc.projectamati.com:25566</code>), and set Server Resource Packs to <strong>Enabled</strong>. <code>AmatiBridge</code> silently streams the 1,605-asset pack over HTTP <code>:8082</code> on join.</p>
+                </div>
+                <div class="card">
+                    <div class="step-num">OPTION 02 &bull; AUTO PROBE &amp; SERVERS.DAT</div>
+                    <h3>Zero IP Hunting &amp; Network Checks</h3>
+                    <p>If you use the optional Electron launcher, it probes LAN, <code>mc.projectamati.com:25566</code>, and Tailscale routes, writes <code>servers.dat</code> with resource packs pre-accepted, and checks for ISP CGNAT or WireGuard NAT timeouts before Minecraft even opens.</p>
+                </div>
+                <div class="card">
+                    <div class="step-num">OPTION 03 &bull; SHADERS &amp; STEAM DECK SMART</div>
+                    <h3>Client Visual Suite + Steam Deck Mode</h3>
+                    <p>The launcher&rsquo;s <code>Commercial QA</code> profile pulls a small client-only visual pack (<strong>Embeddium + Oculus + Complementary Reimagined</strong> shaders, <strong>Xaero&rsquo;s World Map &amp; Minimap</strong> with auto-backups, and optional <strong>Farsight</strong> 14&ndash;64 chunks). On <strong>Steam Deck</strong>, it detects SteamOS, defaults shaders off for 60+ FPS, and includes an <strong>Add to Steam</strong> button.</p>
+                </div>
+                <div class="card">
+                    <div class="step-num">OPTION 04 &bull; TELEMETRY &amp; LIVE CONSOLE</div>
+                    <h3>Real Logs When You Break Something</h3>
+                    <p>When you trigger an edge case that crashes your client, drops a connection, or stalls server TPS, the launcher&rsquo;s System Console streams client crash/network telemetry while <code>spark</code> and <code>amati-agent</code> capture server-side diagnostics automatically.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="vibe">
+            <div class="section-head">
+                <h2>The vibe &amp; ground rules (pretty chill)</h2>
+                <p>Nothing weird or corporate here&mdash;just a few common-sense agreements so everyone has a good time and the test data stays useful.</p>
+            </div>
+            <div class="grid-2">
+                <div class="card">
+                    <div class="step-num">01 &bull; PLAY HARD, DON&rsquo;T GRIEF</div>
+                    <h3>Try to break the tech, not people&rsquo;s houses</h3>
+                    <p>Spawning chaotic combos to test performance? Awesome. Stealing gear or blowing up someone else&rsquo;s base while they&rsquo;re offline? Not cool. Respect other testers&rsquo; builds.</p>
+                </div>
+                <div class="card">
+                    <div class="step-num">02 &bull; SHARE &amp; STREAM FREELY</div>
+                    <h3>Hang out wherever you like</h3>
+                    <p>The gates are open&mdash;feel free to stream, share clips anywhere, and bring friends along. There&rsquo;s an optional Sleepy Hollow Discord if you want a place to swap clips or chat with other players, or you can just hang out wherever your crew normally games.</p>
+                </div>
+                <div class="card">
+                    <div class="step-num">03 &bull; HONEST FEEDBACK</div>
+                    <h3>Tell me when stuff feels janky</h3>
+                    <p>The whole point of doing QA with actual gamers instead of sterile bots is honest feedback. If a boss is broken, a shader tanks FPS, or an <code>!ai</code> drop feels weird, let me know however you prefer&mdash;Discord or in-game chat.</p>
+                </div>
+                <div class="card">
+                    <div class="step-num">04 &bull; COMMON SENSE</div>
+                    <h3>Don&rsquo;t be a creep or a jerk</h3>
+                    <p>Enough said. Keep chat chill, don&rsquo;t harass anyone, and treat other players with basic decency.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="join" style="padding-top:18px;">
+            <div class="contact-wrap">
+                <div>
+                    <div class="eyebrow" style="margin-bottom:12px;">OPEN BETA ACCESS &bull; FREE TO JOIN</div>
+                    <h2 style="margin:0 0 12px;font-size:28px;color:#fff;letter-spacing:-0.03em;">Want in on the next test session?</h2>
+                    <p style="color:var(--muted);margin:0 0 18px;font-size:15px;">
+                        Drop your Minecraft Java username and email below (plus Discord if you want an invite to the optional Sleepy Hollow server). I&rsquo;ll send over the connection details and optional custom launcher download for your OS so you can jump right in.
+                    </p>
+                    <ul class="comp-list">
+                        <li>Requires an official <strong>Minecraft Java (Microsoft)</strong> account (1.20.1&ndash;1.21.11)</li>
+                        <li>Connect vanilla directly to <code>projectamati.com</code> (<code>mc.projectamati.com:25566</code>) or use the optional shader launcher</li>
+                        <li>Open beta &mdash; no NDA, stream &amp; share freely, zero paywalls</li>
+                    </ul>
+                    <p style="margin-top:20px;font-size:13px;color:var(--muted);">
+                        Already know me or want to hit me up directly? DM me on Discord at <a href="discord://-/channels/@me" data-discord-dm="pr3sid3ntgattlinggun" style="color:var(--green-bright);text-decoration:underline;">@pr3sid3ntgattlinggun</a> <span style="opacity:.75;">(opens app DMs &amp; copies handle &middot; <a href="https://discord.com/channels/@me" target="_blank" rel="noopener" data-discord-dm="pr3sid3ntgattlinggun" style="color:inherit;text-decoration:underline;">web</a>)</span><span class="discord-copy-toast" style="margin-left:6px;color:var(--green-bright);font-weight:600;display:none;">Copied!</span>
+                    </p>
+                </div>
+
+                <form id="beta-test-form" action="https://api.web3forms.com/submit" method="post">
+                    <input type="hidden" name="access_key" value="39b55c38-5ce1-4955-971a-799978fd5cbc" />
+                    <input type="hidden" name="from_name" value="Project Amati Beta Tester Page" />
+                    <input type="hidden" name="subject" value="[Project Amati] Personal Server Beta Request" />
+                    <input type="checkbox" name="botcheck" style="display:none;" tabindex="-1" autocomplete="off" />
+
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="b-name">Your Name or Handle *</label>
+                            <input id="b-name" name="name" type="text" required placeholder="Your name" maxlength="100" />
+                        </div>
+                        <div class="field">
+                            <label for="b-email">Email Address *</label>
+                            <input id="b-email" name="email" type="email" required placeholder="you@example.com" maxlength="140" />
+                        </div>
+                        <div class="field">
+                            <label for="b-mc">Minecraft Username (Java) *</label>
+                            <input id="b-mc" name="minecraft_username" type="text" required placeholder="In-game username" maxlength="40" />
+                        </div>
+                        <div class="field">
+                            <label for="b-discord">Discord Username (optional)</label>
+                            <input id="b-discord" name="discord" type="text" placeholder="@handle (optional)" maxlength="80" />
+                        </div>
+                        <div class="field full">
+                            <label for="b-os">Computer OS (for the Optional Custom Launcher)</label>
+                            <select id="b-os" name="launcher_os">
+                                <option value="windows">Windows</option>
+                                <option value="macos">macOS (Apple Silicon / Intel)</option>
+                                <option value="linux">Linux / Steam Deck</option>
+                            </select>
+                        </div>
+                        <div class="field full">
+                            <label for="b-notes">What do you want to try (or break) first?</label>
+                            <textarea id="b-notes" name="notes" rows="3" maxlength="600" placeholder="e.g. Fighting transpiled Fire/Ice dragons, spawning weird !ai mounts, testing Steam Deck FPS..."></textarea>
+                        </div>
+                    </div>
+                    <input class="hp-field" type="text" name="website_url" tabindex="-1" autocomplete="off" />
+                    <button id="beta-submit" class="btn btn-primary" type="submit" style="margin-top:16px;width:100%;">Request Beta Server Invite</button>
+                    <div id="beta-status" class="form-status"></div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="container">
+        <span>Project Amati &bull; Open Beta Paper 1.21.11 QA Realm</span>
+        <span>Built by <a href="https://designerofstuff.com/" target="_blank" rel="noopener" style="text-decoration:underline;">Glendon Gengel</a> &bull; <a href="../" style="text-decoration:underline;">Project Amati Overview</a></span>
+    </footer>
+
+    <script>
+        (function () {
+            const wrap = document.getElementById('beta-video-wrap');
+            const vid = document.getElementById('beta-video');
+            const playBtn = document.getElementById('beta-play-btn');
+            if (wrap && vid && playBtn) {
+                playBtn.addEventListener('click', () => {
+                    vid.play().catch(() => {});
+                });
+                vid.addEventListener('play', () => wrap.classList.add('is-playing'));
+                vid.addEventListener('pause', () => {
+                    if (!vid.seeking) wrap.classList.remove('is-playing');
+                });
+                vid.addEventListener('ended', () => wrap.classList.remove('is-playing'));
+            }
+
+            const formEl = document.getElementById('beta-test-form');
+            const btn = document.getElementById('beta-submit');
+            const status = document.getElementById('beta-status');
+            if (!formEl || !btn || !status) return;
+
+            formEl.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const form = e.currentTarget;
+                const successMsg = 'Request sent! Glen will follow up with the launcher download and server details.';
+                status.className = 'form-status';
+                status.style.display = 'none';
+
+                if (form.website_url && form.website_url.value.trim()) {
+                    status.textContent = successMsg;
+                    status.className = 'form-status ok';
+                    status.style.display = 'block';
+                    form.reset();
+                    return;
+                }
+
+                btn.disabled = true;
+                btn.textContent = 'Sending...';
+                try {
+                    const res = await fetch(form.action, {
+                        method: 'POST',
+                        body: new FormData(form),
+                        headers: { 'Accept': 'application/json' },
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok || !data.success) {
+                        throw new Error(data.message || ('Request failed (' + res.status + ')'));
+                    }
+                    status.textContent = successMsg;
+                    status.className = 'form-status ok';
+                    status.style.display = 'block';
+                    form.reset();
+                } catch (err) {
+                    status.innerHTML = 'Could not submit right now (' + String(err.message || err).replace(/</g, '&lt;') + '). DM <a href="discord://-/channels/@me" data-discord-dm="pr3sid3ntgattlinggun" style="text-decoration:underline;color:#fff;">@pr3sid3ntgattlinggun</a> in Discord (or open <a href="https://discord.com/channels/@me" target="_blank" rel="noopener" data-discord-dm="pr3sid3ntgattlinggun" style="text-decoration:underline;color:#fff;">web DMs</a>).';
+                    status.className = 'form-status err';
+                    status.style.display = 'block';
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'Request Beta Server Invite';
+                }
+            });
+        })();
+
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('[data-discord-dm]');
+            if (!link) return;
+            const handle = link.getAttribute('data-discord-dm');
+            if (handle && navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(handle).catch(() => {});
+            }
+            const toast = link.parentElement && link.parentElement.closest('p')
+                ? link.parentElement.closest('p').querySelector('.discord-copy-toast')
+                : null;
+            if (toast) {
+                toast.style.display = 'inline';
+                clearTimeout(toast._t);
+                toast._t = setTimeout(() => { toast.style.display = 'none'; }, 2800);
+            }
+        });
+    </script>
+</body>
+</html>
