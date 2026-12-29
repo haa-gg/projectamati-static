@@ -769,70 +769,6 @@
                 </form>
             </div>
         </section>
-
-        <section id="beta-test" style="padding-top:18px;">
-            <div class="contact-wrap" style="border-color: rgba(29, 185, 84, 0.35);">
-                <div>
-                    <div class="eyebrow" style="margin-bottom:12px;">OPEN BETA &bull; PLAY ON MY PERSONAL SERVER</div>
-                    <h2 style="margin:0 0 12px;font-size:28px;color:#fff;letter-spacing:-0.03em;">Just want to play? Hop on my beta server</h2>
-                    <p style="color:var(--muted);margin:0 0 18px;font-size:15px;">
-                        Don&rsquo;t run your own Paper network? Come mess around and try to break things on mine. I run an open-beta Paper 1.21.11 Project Amati test realm where you can join straight from a vanilla Java client (1.20.1&ndash;1.21.11) or use our optional Windows/Mac/Linux shader launcher, fire off <code>!ai</code> prompts in chat, fight dragons, and test new drops live.
-                    </p>
-                    <ul class="comp-list">
-                        <li>Join on vanilla Java (1.20.1&ndash;1.21.11) or use the optional shader launcher (Mac, Windows &amp; Linux / Steam Deck)</li>
-                        <li>Try live <code>!ai</code> synthesis, transpiled Ice &amp; Fire dragons, 22 WASM mobs &amp; custom vehicles</li>
-                        <li>No NDA &mdash; stream &amp; share freely (optional Sleepy Hollow Discord available too)</li>
-                    </ul>
-                    <p style="margin-top:16px;">
-                        <a class="btn btn-secondary" href="beta/" style="padding:9px 16px;font-size:13px;">See What&rsquo;s Running on the Beta Server &rarr;</a>
-                    </p>
-                    <p style="margin-top:16px;font-size:13px;color:var(--muted);">
-                        Questions before hopping in? DM me on Discord: <a href="discord://-/channels/@me" data-discord-dm="pr3sid3ntgattlinggun" style="color:var(--green-bright);text-decoration:underline;">@pr3sid3ntgattlinggun</a> <span style="opacity:.75;">(opens app DMs &amp; copies handle &middot; <a href="https://discord.com/channels/@me" target="_blank" rel="noopener" data-discord-dm="pr3sid3ntgattlinggun" style="color:inherit;text-decoration:underline;">web</a>)</span><span class="discord-copy-toast" style="margin-left:6px;color:var(--green-bright);font-weight:600;display:none;">Copied!</span>
-                    </p>
-                </div>
-
-                <form id="beta-test-form" action="https://api.web3forms.com/submit" method="post">
-                    <input type="hidden" name="access_key" value="39b55c38-5ce1-4955-971a-799978fd5cbc" />
-                    <input type="hidden" name="from_name" value="Project Amati Beta Tester Form" />
-                    <input type="hidden" name="subject" value="[Project Amati] Personal Server Beta Request" />
-                    <input type="checkbox" name="botcheck" style="display:none;" tabindex="-1" autocomplete="off" />
-
-                    <div class="form-grid">
-                        <div class="field">
-                            <label for="b-name">Your Name *</label>
-                            <input id="b-name" name="name" type="text" required placeholder="Your name" maxlength="100" />
-                        </div>
-                        <div class="field">
-                            <label for="b-email">Email Address *</label>
-                            <input id="b-email" name="email" type="email" required placeholder="you@example.com" maxlength="140" />
-                        </div>
-                        <div class="field">
-                            <label for="b-mc">Minecraft Username (Java) *</label>
-                            <input id="b-mc" name="minecraft_username" type="text" required placeholder="In-game username" maxlength="40" />
-                        </div>
-                        <div class="field">
-                            <label for="b-discord">Discord Username (optional)</label>
-                            <input id="b-discord" name="discord" type="text" placeholder="@handle (optional)" maxlength="80" />
-                        </div>
-                        <div class="field full">
-                            <label for="b-os">Computer OS (for the Optional Custom Launcher)</label>
-                            <select id="b-os" name="launcher_os">
-                                <option value="windows">Windows</option>
-                                <option value="macos">macOS (Apple Silicon / Intel)</option>
-                                <option value="linux">Linux / Steam Deck</option>
-                            </select>
-                        </div>
-                        <div class="field full">
-                            <label for="b-notes">What do you want to try spawning first?</label>
-                            <textarea id="b-notes" name="notes" rows="3" maxlength="600" placeholder="e.g. Flying mounts, custom boss fights, weird weapons..."></textarea>
-                        </div>
-                    </div>
-                    <input class="hp-field" type="text" name="website_url" tabindex="-1" autocomplete="off" />
-                    <button id="beta-submit" class="btn btn-primary" type="submit" style="margin-top:16px;width:100%;">Request Beta Server Invite</button>
-                    <div id="beta-status" class="form-status"></div>
-                </form>
-            </div>
-        </section>
     </main>
 
     <footer class="container">
@@ -1047,14 +983,6 @@
             'Request Pilot Access',
             'Project Amati Pilot Request',
             'Request received! Glen will reach out via email or Discord within 24 hours.'
-        );
-        wireContactForm(
-            'beta-test-form',
-            'beta-submit',
-            'beta-status',
-            'Request Beta Server Invite',
-            'Project Amati Personal Server Beta Request',
-            'Beta request received! Glen will follow up with the launcher download and server details.'
         );
 
         document.addEventListener('click', (e) => {
